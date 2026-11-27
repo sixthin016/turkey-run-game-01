@@ -31,6 +31,24 @@ export const TURKEY = {
 
 export const LIVES = 3;
 
+/** The flock: caged turkeys waiting to be freed. Each rescued turkey joins
+ * the line behind the player. Followers are score AND shield: when the
+ * farmer catches up he grabs the last follower instead of ending the run. */
+export const FLOCK = {
+  /** How many followers the line can hold. */
+  max: 5,
+  /** Flat points for freeing a caged turkey. */
+  rescuePoints: 100,
+  /** Extra distance-score multiplier per follower (0.25 = +25% each). */
+  scorePerFollower: 0.25,
+  /** Seconds between cage spawns (randomised in this range). */
+  cageEveryMin: 5,
+  cageEveryMax: 9,
+  /** Gap, in pixels, the farmer falls back to after grabbing a follower. */
+  grabBounce: 250,
+  names: ['Giblet', 'Drumstick', 'Wattle', 'Gravy', 'Cranberry'],
+};
+
 export const FARMER = {
   /** Gap, in pixels, at which the farmer grabs the turkey. */
   catchGap: 26,

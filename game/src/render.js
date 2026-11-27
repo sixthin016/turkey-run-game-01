@@ -330,6 +330,55 @@ export function drawFarmer(ctx, farmer, world) {
   }
 }
 
+function drawCage(ctx, o) {
+  const base = FIELD.groundY;
+  // A wooden crate with bars: a turkey waits inside, beak poking out.
+  ctx.fillStyle = '#6b4423';
+  rr(ctx, o.x, base - o.height, o.width, o.height, 6);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(20, 12, 4, 0.55)';
+  ctx.fillRect(o.x + 8, base - o.height + 8, o.width - 16, o.height - 16);
+  // The prisoner: a small blue head and beak between the bars.
+  ctx.fillStyle = PALETTE.turkeyHead;
+  ctx.beginPath();
+  ctx.arc(o.x + o.width / 2, base - o.height + 30, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = PALETTE.turkeyBeak;
+  ctx.beginPath();
+  ctx.moveTo(o.x + o.width / 2 + 8, base - o.height + 28);
+  ctx.lineTo(o.x + o.width / 2 + 22, base - o.height + 32);
+  ctx.lineTo(o.x + o.width / 2 + 8, base - o.height + 36);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#14100c';
+  ctx.beginPath();
+  ctx.arc(o.x + o.width / 2 + 4, base - o.height + 27, 2.2, 0, Math.PI * 2);
+  ctx.fill();
+  // Bars.
+  ctx.fillStyle = '#8a5a2e';
+  for (let i = 0; i < 3; i += 1) {
+    ctx.fillRect(o.x + 14 + i * 22, base - o.height + 6, 6, o.height - 12);
+  }
+  if (o.x > 60 && o.x + o.width < FIELD.width - 60) text(ctx, 'FREE ME!', o.x + o.width / 2, base - o.height - 16, 15, PALETTE.good);
+}
+
+export function drawCages(ctx, world) {
+  for (const c of world.cages) drawCage(ctx, c);
+}
+
+/** The rescued flock, trailing behind the player, each drawn smaller. */
+export function drawFollowers(ctx, world, time) {
+  for (const f of world.followers) {
+    const feetY = FIELD.groundY - f.y;
+    ctx.save();
+    ctx.translate(f.x, feetY);
+    ctx.scale(0.78, 0.78);
+    ctx.translate(-f.x, -feetY);
+    drawTurkey(ctx, f, time);
+    ctx.restore();
+  }
+}
+
 function drawFence(ctx, o) {
   const base = FIELD.groundY;
   ctx.fillStyle = '#6b4423';
@@ -546,6 +595,7 @@ export function drawHUD(ctx, world, best) {
   text(ctx, `${Math.floor(world.distance)} m / ${ESCAPE_DISTANCE} m`, 320, 34, 22, PALETTE.text, 'left');
   text(ctx, world.stage.name, 320, 62, 15, PALETTE.panelEdge, 'left');
   drawHearts(ctx, 545, 26, world.lives);
+  text(ctx, `FLOCK ${world.followers.length}/5`, 545, 62, 13, PALETTE.good, 'left');
 
   // Dash meter.
   panel(ctx, 652, 14, 180, 64);
@@ -631,11 +681,12 @@ export function drawTitle(ctx, world, best) {
   ctx.fill();
   ctx.restore();
 
-  panel(ctx, FIELD.width / 2 - 330, 520, 660, 96);
-  text(ctx, 'HOW TO PLAY', FIELD.width / 2, 544, 18, PALETTE.panelEdge);
-  text(ctx, 'SPACE / ↑  jump fences, pumpkins & the oven', FIELD.width / 2, 572, 17, PALETTE.text);
-  text(ctx, '↓  hide in a hay bale when the farmer is close  •  SHIFT  dash away', FIELD.width / 2, 596, 17, PALETTE.text);
-  text(ctx, 'Collect corn & pie. Reach the forest gate at 1200 m!', FIELD.width / 2, 640, 17, PALETTE.text);
+  panel(ctx, FIELD.width / 2 - 330, 520, 660, 116);
+  text(ctx, 'HOW TO PLAY', FIELD.width / 2, 542, 18, PALETTE.panelEdge);
+  text(ctx, 'SPACE / ↑  jump fences, pumpkins & the oven', FIELD.width / 2, 568, 17, PALETTE.text);
+  text(ctx, '↓  hide in a hay bale when the farmer is close  •  SHIFT  dash away', FIELD.width / 2, 592, 17, PALETTE.text);
+  text(ctx, 'Run through a cage to free a turkey — it joins your flock!', FIELD.width / 2, 616, 17, PALETTE.good);
+  text(ctx, 'Collect corn & pie. Free the flock. Reach the forest gate at 1200 m!', FIELD.width / 2, 652, 17, PALETTE.text);
   text(ctx, '▶  CLICK or press ENTER to start', FIELD.width / 2, 688, 24, PALETTE.good);
   if (best > 0) text(ctx, `Best score: ${best}`, FIELD.width / 2, 96, 20, PALETTE.muted);
 }
@@ -645,17 +696,22 @@ export function drawEnd(ctx, world, best, escaped) {
   ctx.fillRect(0, 0, FIELD.width, FIELD.height);
   if (escaped) {
     text(ctx, 'ESCAPED!', FIELD.width / 2, 170, 96, PALETTE.good);
-    text(ctx, 'You made it to the woods. Thanksgiving is cancelled — for you.', FIELD.width / 2, 240, 24, PALETTE.text);
+    if (world.rescuedTotal > 0) {
+      text(ctx, `You made it to the woods — with ${world.followers.length} friend${world.followers.length === 1 ? '' : 's'} beside you!`, FIELD.width / 2, 240, 24, PALETTE.text);
+    } else {
+      text(ctx, 'You made it to the woods. Thanksgiving is cancelled — for you.', FIELD.width / 2, 240, 24, PALETTE.text);
+    }
     text(ctx, 'The farmer is still looking. The turkey is already gone.', FIELD.width / 2, 276, 18, PALETTE.muted);
   } else {
     text(ctx, 'CAUGHT!', FIELD.width / 2, 170, 96, PALETTE.danger);
     text(ctx, 'The farmer got you… and the oven was already hot.', FIELD.width / 2, 240, 24, PALETTE.text);
     text(ctx, 'Tip: dash with SHIFT when the farmer lunges, hide in hay with ↓.', FIELD.width / 2, 276, 18, PALETTE.muted);
   }
-  panel(ctx, FIELD.width / 2 - 240, 320, 480, 150);
+  panel(ctx, FIELD.width / 2 - 240, 320, 480, 180);
   text(ctx, `SCORE  ${Math.floor(world.score)}`, FIELD.width / 2, 356, 30, PALETTE.text);
-  text(ctx, `DISTANCE  ${Math.floor(world.distance)} m`, FIELD.width / 2, 396, 22, PALETTE.text);
-  text(ctx, `BEST  ${Math.max(best, Math.floor(world.score))}`, FIELD.width / 2, 430, 22, PALETTE.muted);
+  text(ctx, `DISTANCE  ${Math.floor(world.distance)} m`, FIELD.width / 2, 392, 22, PALETTE.text);
+  text(ctx, `FLOCK RESCUED  ${world.rescuedTotal}`, FIELD.width / 2, 428, 22, PALETTE.good);
+  text(ctx, `BEST  ${Math.max(best, Math.floor(world.score))}`, FIELD.width / 2, 464, 22, PALETTE.muted);
   text(ctx, '▶  CLICK or press ENTER to run again', FIELD.width / 2, 540, 26, PALETTE.good);
   text(ctx, 'R restarts too', FIELD.width / 2, 580, 16, PALETTE.muted);
 }
@@ -664,18 +720,27 @@ export function drawEnd(ctx, world, best, escaped) {
 export function drawFrame(ctx, world, screen, best, time) {
   drawBackground(ctx, world);
   drawParticles(ctx, world);
-  drawObstacles(ctx, world, time);
-  drawPickups(ctx, world);
+  // End screens show the turkey and its flock, not the hazards: a floating
+  // knife or a cut-off "THE OVEN!" behind the panel reads as a bug.
+  if (screen === SCREEN_PLAY || screen === SCREEN_TITLE) {
+    drawObstacles(ctx, world, time);
+    drawCages(ctx, world);
+    drawPickups(ctx, world);
+  }
   if (screen === SCREEN_PLAY || screen === SCREEN_CAUGHT) {
     drawFarmer(ctx, world.farmer, world);
   }
   if (screen !== SCREEN_TITLE) {
+    drawFollowers(ctx, world, time);
     drawTurkey(ctx, world.turkey, time);
   }
   if (screen === SCREEN_PLAY) {
     drawHUD(ctx, world, best);
+    if (world.toast) {
+      text(ctx, world.toast.text, FIELD.width / 2, 130, 26, world.toast.text.startsWith('THE FARMER') ? PALETTE.danger : PALETTE.good);
+    }
     if (world.turkey.hidden) {
-      text(ctx, 'HIDDEN — the farmer lost you!', FIELD.width / 2, 130, 24, PALETTE.good);
+      text(ctx, 'HIDDEN — the farmer lost you!', FIELD.width / 2, world.toast ? 170 : 130, 24, PALETTE.good);
     }
   } else if (screen === SCREEN_TITLE) {
     drawTitle(ctx, world, best);

@@ -81,16 +81,18 @@ function playForward(world, stop, maxSeconds) {
 export function stageShot(name, world) {
   world.reset();
   if (name === 'farm') {
-    playForward(world, (w) => w.distance >= 150, 60);
+    // Stop mid-run in the farmyard once the flock has started: two rescued
+    // followers trailing behind the turkey, with a cage ahead.
+    playForward(world, (w) => w.distance >= 150 && w.followers.length >= 2, 120);
     return { screen: SCREEN_PLAY };
   }
   if (name === 'kitchen') {
     // Stop in the kitchen once an oven is on screen, so the shot shows the
-    // stage's signature hazard (and the knives around it).
+    // stage's signature hazard (and the knives around it) — with the flock.
     playForward(
       world,
-      (w) => w.distance >= 950 && w.obstacles.some((o) => o.kind === 'oven' && o.x > 350 && o.x < 850),
-      180,
+      (w) => w.distance >= 950 && w.followers.length >= 2 && w.obstacles.some((o) => o.kind === 'oven' && o.x > 350 && o.x < 850),
+      240,
     );
     return { screen: SCREEN_PLAY };
   }

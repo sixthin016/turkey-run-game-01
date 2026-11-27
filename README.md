@@ -10,6 +10,13 @@ gate at 1200 m before Thanksgiving dinner. Three stages — the farmyard, the
 barn and the kitchen — each harder than the last, with a chasing farmer who
 searches when you hide and lunges when he gets close.
 
+**Rescue the flock:** caged turkeys wait along the track — run through a
+cage to free one and it joins the line trailing behind you. Every follower
+multiplies your distance score (+25% each) and, when the farmer catches up,
+he grabs the last follower instead of ending your run. A bigger flock is a
+bigger score and a thicker shield — but also a longer tail for the farmer
+to catch. Free all five, and escape with friends.
+
 ## Run it
 
 ```sh

@@ -6,7 +6,7 @@ import { FIELD, STEP, BEST_KEY } from './config.js';
 import { makeRandom } from './random.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio.js';
-import { createWorld, EVENT_HIT, EVENT_PICKUP, EVENT_STAGE, EVENT_CAUGHT, EVENT_ESCAPED, EVENT_HIDDEN } from './world.js';
+import { createWorld, EVENT_HIT, EVENT_PICKUP, EVENT_STAGE, EVENT_CAUGHT, EVENT_ESCAPED, EVENT_HIDDEN, EVENT_GRAB, EVENT_RESCUE } from './world.js';
 import { drawFrame, SCREEN_TITLE, SCREEN_PLAY, SCREEN_CAUGHT, SCREEN_ESCAPED } from './render.js';
 import { stageShot } from './shots.js';
 
@@ -140,6 +140,14 @@ function frame(now) {
         if (events & EVENT_HIDDEN) {
           audio.hide();
           setStatus('Hidden! The farmer lost your trail.');
+        }
+        if (events & EVENT_RESCUE) {
+          audio.rescue();
+          setStatus(`${world.lastRescueName} is free and joins your flock!`);
+        }
+        if (events & EVENT_GRAB) {
+          audio.grab();
+          setStatus(`The farmer grabbed ${world.lastGrabName}! Your flock took the hit.`);
         }
         if (world.farmer.alarmDue()) audio.alarm();
         if (events & EVENT_CAUGHT) endRun(false);

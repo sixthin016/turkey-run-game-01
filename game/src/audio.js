@@ -83,6 +83,17 @@ export function createAudio() {
     hide() {
       tone({ type: 'sine', from: 500, to: 240, seconds: 0.2, volume: 0.09 });
     },
+    /** A freed turkey joins the flock: a happy little gobble. */
+    rescue() {
+      [523, 659, 784].forEach((pitch, i) => {
+        tone({ type: 'square', from: pitch, to: pitch * 0.6, seconds: 0.09, volume: 0.1, delay: i * 0.08 });
+      });
+    },
+    /** The farmer snatches a follower: a squawk and a thud. */
+    grab() {
+      tone({ type: 'square', from: 700, to: 180, seconds: 0.25, volume: 0.16 });
+      tone({ type: 'sine', from: 120, to: 45, seconds: 0.3, volume: 0.2, delay: 0.08 });
+    },
     /** Fanfare for escaping to the woods. */
     fanfare() {
       [523, 659, 784, 1047, 784, 1047].forEach((pitch, i) => {
