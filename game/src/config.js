@@ -41,9 +41,11 @@ export const FLOCK = {
   rescuePoints: 100,
   /** Extra distance-score multiplier per follower (0.25 = +25% each). */
   scorePerFollower: 0.25,
-  /** Seconds between cage spawns (randomised in this range). */
-  cageEveryMin: 5,
-  cageEveryMax: 9,
+  /** Seconds between cage spawns (randomised in this range). v3 spawns
+   * cages sooner and more often than v2, so the flock — the game's core
+   * mechanic — forms inside the farmyard instead of halfway to the barn. */
+  cageEveryMin: 4,
+  cageEveryMax: 8,
   /** Gap, in pixels, the farmer falls back to after grabbing a follower. */
   grabBounce: 250,
   names: ['Giblet', 'Drumstick', 'Wattle', 'Gravy', 'Cranberry'],
@@ -74,7 +76,7 @@ export const OBSTACLE = {
   pumpkin: { width: 52, height: 52, jumpable: true, rolls: true },
   mud: { width: 150, height: 18, jumpable: false, slows: true },
   hay: { width: 96, height: 78, jumpable: true, hides: true },
-  knife: { width: 26, height: 74, jumpable: true, falls: true },
+  knife: { width: 34, height: 96, jumpable: true, falls: true },
   oven: { width: 130, height: 150, jumpable: true, flames: true },
 };
 
@@ -84,13 +86,16 @@ export const PICKUP = {
   pie: { size: 34, points: 25 },
 };
 
-/** The three zones of the escape, in metres, each harder than the last. */
+/** The three zones of the escape, in metres, each harder than the last.
+ * v3 spawns denser than v2 (spawnEvery ~0.15s tighter per stage) so the
+ * playfield reads as a busy chase, not an empty field — the autopilot's
+ * jump trigger and the 460 px spawn guard still keep every jump fair. */
 export const STAGES = [
   {
     name: 'FARMYARD',
     from: 0,
     to: 400,
-    spawnEvery: 1.15,
+    spawnEvery: 0.95,
     kinds: ['fence', 'mud', 'pumpkin', 'hay'],
     speedScale: 1,
     farmerClose: 1,
@@ -99,7 +104,7 @@ export const STAGES = [
     name: 'THE BARN',
     from: 400,
     to: 800,
-    spawnEvery: 0.95,
+    spawnEvery: 0.8,
     kinds: ['fence', 'pumpkin', 'hay', 'mud', 'fence'],
     speedScale: 1.12,
     farmerClose: 2,
@@ -108,8 +113,8 @@ export const STAGES = [
     name: 'THE KITCHEN',
     from: 800,
     to: 1200,
-    spawnEvery: 0.8,
-    kinds: ['oven', 'knife', 'fence', 'knife', 'hay'],
+    spawnEvery: 0.68,
+    kinds: ['oven', 'knife', 'fence', 'knife', 'hay', 'knife'],
     speedScale: 1.25,
     farmerClose: 4,
   },

@@ -4,6 +4,10 @@
 // ground, duck behind hay when the farmer is near, dash when he lunges), so the
 // frame is what a real game looks like and the same seed always gives the same
 // frame. The scenes run in the same step loop as the live game.
+//
+// v3 staging contract (checked by the build report, not by the game): the farm
+// shot must show a flock of 2+, the kitchen shot must show BOTH the oven and
+// a carving knife in frame, and the escaped shot must end in the pine woods.
 
 import { STEP, FIELD, ESCAPE_DISTANCE, TURKEY } from './config.js';
 import { EVENT_CAUGHT, EVENT_ESCAPED } from './world.js';
@@ -87,11 +91,18 @@ export function stageShot(name, world) {
     return { screen: SCREEN_PLAY };
   }
   if (name === 'kitchen') {
-    // Stop in the kitchen once an oven is on screen, so the shot shows the
-    // stage's signature hazard (and the knives around it) — with the flock.
+    // Stop in the kitchen once an oven is on screen AND a carving knife is
+    // visible in frame (falling or stuck in the floor), so the shot proves
+    // the stage's two signature hazards at once — with the flock.
+    // v2's shot had the oven but no knife anywhere in frame.
     playForward(
       world,
-      (w) => w.distance >= 950 && w.followers.length >= 2 && w.obstacles.some((o) => o.kind === 'oven' && o.x > 350 && o.x < 850),
+      (w) => w.distance >= 900 && w.followers.length >= 2
+        && w.obstacles.some((o) => o.kind === 'oven' && o.x > 300 && o.x < 950)
+        // The knife must be ON SCREEN, not just in x-range: a knife still
+        // falling from y=-90 is above the frame (round 3 caught only its
+        // warning triangle at the top edge). Landed or y>0 means visible.
+        && w.obstacles.some((o) => o.kind === 'knife' && o.x > 250 && o.x < 1100 && (o.landed || o.y > 0)),
       240,
     );
     return { screen: SCREEN_PLAY };

@@ -55,7 +55,7 @@ export function createWorld(random) {
     lastRescueName: null,
     spawnTimer: 0.9,
     pickupTimer: 1.2,
-    cageTimer: 6,
+    cageTimer: 4,
     leafTimer: 0,
     over: null,
     /** The last event flags of the most recent step, for the main loop's sounds. */
@@ -90,7 +90,7 @@ export function createWorld(random) {
       this.lastRescueName = null;
       this.spawnTimer = 0.9;
       this.pickupTimer = 1.2;
-      this.cageTimer = 6;
+      this.cageTimer = 4;
       this.leafTimer = 0;
       this.over = null;
       this.lastEvents = EVENT_NONE;
@@ -235,8 +235,8 @@ export function createWorld(random) {
         return;
       }
       if (this.distance > ESCAPE_DISTANCE - 200) return;
-      if (this.obstacles.some((o) => o.x > FIELD.width - 460)) {
-        this.cageTimer = 0.5;
+      if (this.obstacles.some((o) => o.x > FIELD.width - 300)) {
+        this.cageTimer = 0.3;
         return;
       }
       this.cages.push({ kind: 'cage', x: FIELD.width + 40, width: 74, height: 110 });
@@ -329,7 +329,7 @@ export function createWorld(random) {
     spawnPickups(dt) {
       this.pickupTimer -= dt;
       if (this.pickupTimer > 0) return;
-      this.pickupTimer = this.random.range(1.3, 2.1);
+      this.pickupTimer = this.random.range(1.0, 1.6);
       const roll = this.random.next();
       const kind = roll < 0.62 ? 'corn' : roll < 0.85 ? 'pie' : 'feather';
       const def = PICKUP[kind];
@@ -375,7 +375,7 @@ export function createWorld(random) {
     spawnLeaves(dt) {
       this.leafTimer -= dt;
       if (this.leafTimer > 0 || this.stageIndex === 2) return;
-      this.leafTimer = 0.22;
+      this.leafTimer = 0.16;
       this.leaves.push({
         x: this.random.range(0, FIELD.width),
         y: -12,
